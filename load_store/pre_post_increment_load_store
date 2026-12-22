@@ -1,0 +1,57 @@
+/* OFFSET, PRE-INDEXED, AND POST-INDEXED LOAD/STORE ADDRESSING
+ *
+ * AArch64 supports three immediate-offset addressing forms. Only pre-indexed
+ * and post-indexed addressing update the base register.
+ *
+ * Offset: [Rn, #imm]
+ *   1. Add #imm to Rn to form the memory address.
+ *   2. Access memory at that address.
+ *   3. Leave Rn unchanged.
+ *
+ * Pre-indexed: [Rn, #imm]! 
+ *   1. Add #imm to Rn to form the memory address.
+ *   2. Access memory at that address.
+ *   3. Write the updated address back to Rn.
+ *
+ * Post-indexed: [Rn], #imm
+ *   1. Use the current value of Rn as the memory address.
+ *   2. Access memory at that address.
+ *   3. Add #imm to Rn and write the updated value back to Rn.
+ *
+ * The ! is required for pre-indexed addressing. It tells the processor to
+ * write the calculated address back to the base register. Post-indexed
+ * addressing writes the base register back after the memory access.
+ */
+
+/* OFFSET LOAD AND STORE */
+
+ldr x0, [x1, #8] // Load x0 from x1 + 8; x1 remains unchanged
+str x0, [x1, #8] // Store x0 at x1 + 8; x1 remains unchanged
+
+ldrb w0, [x1, #1] // Load a byte, zero-extend it; x1 remains unchanged
+strb w0, [x1, #1] // Store the low byte; x1 remains unchanged
+
+ldrh w0, [x1, #2] // Load a halfword, zero-extend it; x1 remains unchanged
+strh w0, [x1, #2] // Store the low halfword; x1 remains unchanged
+
+/* PRE-INDEXED LOAD AND STORE */
+
+ldr x0, [x1, #8]! // Address = x1 + 8; load x0; x1 = address
+str x0, [x1, #8]! // Address = x1 + 8; store x0; x1 = address
+
+ldrb w0, [x1, #1]! // Load a byte, zero-extend it, and update x1
+strb w0, [x1, #1]! // Store the low byte and update x1
+
+ldrh w0, [x1, #2]! // Load a halfword, zero-extend it, and update x1
+strh w0, [x1, #2]! // Store the low halfword and update x1
+
+/* POST-INDEXED LOAD AND STORE */
+
+ldr x0, [x1], #8 // Load x0 from x1; then x1 = x1 + 8
+str x0, [x1], #8 // Store x0 to x1; then x1 = x1 + 8
+
+ldrb w0, [x1], #1 // Load a byte, zero-extend it, then update x1
+strb w0, [x1], #1 // Store the low byte, then update x1
+
+ldrh w0, [x1], #2 // Load a halfword, zero-extend it, then update x1
+strh w0, [x1], #2 // Store the low halfword, then update x1
